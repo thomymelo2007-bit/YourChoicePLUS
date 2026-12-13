@@ -17,12 +17,12 @@ Permitir a los usuarios crear planes personalizados de streaming (individuales o
 
 ## Decisiones de Diseño y Arquitectura
 
-1. **Separación por paquetes de dominio (`catalogo`, `planes`, `utilidades`, `concurrencia`, `api`):** Desacopla las reglas de negocio de la capa de transporte (CLI y HTTP), facilitando el mantenimiento y las pruebas unitarias sin dependencias externas.
-2. **Getters idiomáticos de Go (`ID()`, `Nombre()`, `Genero()`, `Popularidad()`):** Se reemplazó el prefijo `Obtener...` por la convención oficial de *Effective Go*, manteniendo los campos privados y protegiendo la mutación mediante setters validados (`SetNombre`, `SetGenero`, `SetPopularidad`).
-3. **Polimorfismo real mediante `CalculadorPlan`:** Además de `PlanPersonalizado`, se incorporó `PlanFamiliar` (por composición de struct, con 2 a 5 perfiles y 15% de descuento) implementando la misma interfaz `CalculadorPlan`. Esto permite que tanto la consola (`mostrarDetallePorInterfaz`) como la API REST y `CalcularIngresoTotal` procesen ambos tipos de forma uniforme.
-4. **Concurrencia segura (`sync.RWMutex`, goroutines, canales y `sync/atomic`):** El catálogo y el mapa de planes soportan peticiones HTTP concurrentes sin condiciones de carrera, mientras `MonitorAuditoria` registra cada evento de forma asíncrona a través de un canal con buffer.
-5. **Biblioteca estándar únicamente (`net/http`, `encoding/json`, `testing`, `httptest`):** Garantiza compilación inmediata, cero conflictos de dependencias y compatibilidad total con Go 1.21.
-
+1. **Paradigma Orientado a Objetos al estilo Go:** El proyecto se diseñó bajo Programación Orientada a Objetos idiomática en Go mediante `structs` encapsulados (`Serie`, `Catalogo`, `PlanPersonalizado`, `PlanFamiliar`), constructores con validación, métodos con receptor de puntero, composición e interfaces implícitas (`CalculadorPlan`), apoyado puntualmente por funciones de orden superior (*closures*) en el paquete `utilidades`.
+2. **Separación por paquetes de dominio (`catalogo`, `planes`, `utilidades`, `concurrencia`, `api`):** Desacopla las reglas de negocio de la capa de transporte (CLI y HTTP), facilitando el mantenimiento y las pruebas unitarias sin dependencias externas.
+3. **Getters idiomáticos de Go (`ID()`, `Nombre()`, `Genero()`, `Popularidad()`):** Se reemplazó el prefijo `Obtener...` por la convención oficial de *Effective Go*, manteniendo los campos privados y protegiendo la mutación mediante setters validados (`SetNombre`, `SetGenero`, `SetPopularidad`).
+4. **Polimorfismo real mediante `CalculadorPlan`:** Además de `PlanPersonalizado`, se incorporó `PlanFamiliar` (por composición de `struct`, con 2 a 5 perfiles y 15% de descuento) implementando la misma interfaz `CalculadorPlan`. Esto permite que la consola (`mostrarDetallePorInterfaz`), la API REST y `CalcularIngresoTotal` procesen ambos tipos de forma uniforme.
+5. **Concurrencia segura (`sync.RWMutex`, goroutines, canales y `sync/atomic`):** El catálogo y el mapa de planes soportan peticiones HTTP concurrentes sin condiciones de carrera, mientras `MonitorAuditoria` registra cada evento de forma asíncrona a través de un canal con buffer.
+6. **Biblioteca estándar únicamente (`net/http`, `encoding/json`, `testing`, `httptest`):** Garantiza compilación inmediata, cero conflictos de dependencias y compatibilidad total con Go 1.21.
 ## Integración de las 4 Unidades del Sílabo
 
 | Unidad | Temas Aplicados | Implementación en el Proyecto |
